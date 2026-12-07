@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Маленький сюрприз 💖</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 22px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: #75465f;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,.75) 0 3px, transparent 4px),
+        radial-gradient(circle at 85% 75%, rgba(255,255,255,.65) 0 4px, transparent 5px),
+        linear-gradient(140deg, #ffe0eb, #fff1f6 48%, #fbe1f0);
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 550px);
+      padding: 34px 25px;
+      text-align: center;
+      background: rgba(255, 255, 255, .88);
+      border: 2px solid rgba(255, 255, 255, .95);
+      border-radius: 32px;
+      box-shadow: 0 20px 60px rgba(190, 100, 140, .2);
+      animation: appear .7s ease both;
+    }
+
+    .small-label {
+      display: inline-block;
+      margin-bottom: 13px;
+      padding: 8px 14px;
+      color: #bb6484;
+      background: #fff0f5;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 0 0 13px;
+      color: #d35f8b;
+      font-size: clamp(27px, 7vw, 38px);
+    }
+
+    .intro {
+      margin: 0 auto;
+      max-width: 420px;
+      font-size: 18px;
+      line-height: 1.65;
+    }
+
+    .start-area {
+      margin: 25px 0 4px;
+    }
+
+    .arrow {
+      color: #d66b93;
+      font-size: 36px;
+      animation: point 0.7s ease-in-out infinite alternate;
+    }
+
+    .heart-button {
+      display: block;
+      margin: 2px auto 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-size: 92px;
+      line-height: 1.2;
+      cursor: pointer;
+      filter: drop-shadow(0 8px 12px rgba(210, 82, 133, .25));
+      animation: heartbeat 1.2s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .heart-button:hover {
+      filter: drop-shadow(0 10px 17px rgba(210, 82, 133, .42));
+    }
+
+    .hint {
+      color: #a8798e;
+      font-size: 15px;
+    }
+
+    .question {
+      margin: 20px 0 22px;
+      color: #a34f73;
+      font-size: 23px;
+      font-weight: bold;
+      line-height: 1.45;
+    }
+
+    .answers {
+      display: grid;
+      gap: 11px;
+    }
+
+    .answer-button,
+    .action-button {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #f2c3d4;
+      border-radius: 18px;
+      background: #fff5f8;
+      color: #75465f;
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+    }
+
+    .answer-button:hover {
+      transform: translateY(-2px);
+      border-color: #e99ab5;
+      background: #ffe9f1;
+    }
+
+    .action-button {
+      margin-top: 10px;
+      border-color: transparent;
+      background: #e989aa;
+      color: white;
+      font-weight: bold;
+    }
+
+    .action-button:hover {
+      transform: translateY(-2px);
+      background: #d96e95;
+    }
+
+    .progress {
+      margin: 18px 0 0;
+      color: #b17b92;
+      font-size: 14px;
+    }
+
+    .final-message {
+      font-size: 19px;
+      line-height: 1.8;
+    }
+
+    .final-heart {
+      margin: 8px 0;
+      font-size: 58px;
+      animation: heartbeat 1.2s ease-in-out infinite;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(91, 47, 66, .27);
+      animation: fade-in .2s ease both;
+    }
+
+    .modal {
+      width: min(100%, 440px);
+      padding: 27px 22px 23px;
+      text-align: center;
+      background: #fffafd;
+      border: 2px solid #ffd6e3;
+      border-radius: 27px;
+      box-shadow: 0 18px 50px rgba(121, 61, 87, .25);
+      animation: appear .25s ease both;
+    }
+
+    .modal-emoji {
+      margin-bottom: 8px;
+      font-size: 43px;
+    }
+
+    .modal-text {
+      margin: 0 0 15px;
+      font-size: 19px;
+      line-height: 1.6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -50px;
+      z-index: 0;
+      color: rgba(218, 102, 148, .32);
+      pointer-events: none;
+      animation: float-up linear forwards;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.15); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.1); }
+      60% { transform: scale(1); }
+    }
+
+    @keyframes point {
+      from { transform: translateY(0); }
+      to { transform: translateY(8px); }
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes float-up {
+      to {
+        transform: translateY(-115vh) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <section id="welcome">
+      <div class="small-label">Для самого нежного солнышка 🌷</div>
+      <h1>Маленький сюрприз<br>для маленькой девочки) 💖</h1>
+
+      <p class="intro">
+        Я приготовил для тебя кое-что милое.<br>
+        Готова, моё золотце? 🧸
+      </p>
+
+      <div class="start-area">
+        <div class="arrow">⬇</div>
+        <button
+          class="heart-button"
+          type="button"
+          aria-label="Нажми на сердечко, чтобы начать"
+          onclick="startQuiz()"
+        >💖</button>
+        <div class="hint">Нажми на сердечко, любимая 💌</div>
+      </div>
+    </section>
+
+    <section id="quiz" class="hidden">
+      <div class="small-label">Маленькая проверка на любовь 💕</div>
+      <h1 id="question-title">Вопросик 💌</h1>
+      <div class="question" id="question-text"></div>
+      <div class="answers" id="answers"></div>
+      <div class="progress" id="progress"></div>
+    </section>
+
+    <section id="ending" class="hidden">
+      <div class="small-label">Моя любимая умничка 🌸</div>
+      <h1>Ты справилась! 💖</h1>
+      <div class="final-heart">💗</div>
+      <div class="final-message">
+        Ты у меня такая умничка, я тобой очень горжусь!<br>
+        Ты самая нежная, милая и прекрасная девочка на свете 🌷<br>
+        Спасибо, что ты есть в моей жизни.<br>
+        Я очень-очень тебя люблю, моё золотце 😘💕
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-root"></div>
+
+  <script>
+    const questions = [
+      {
+        text: "Когда мы начали встречаться? 💞",
+        answers: [
+          { text: "21.08 в 19:08", correct: false },
+          { text: "21.08 в 19:09", correct: true },
+          { text: "21.08 в 19:10", correct: false },
+          { text: "20.08 в 19:09", correct: false }
+        ]
+      },
+      {
+        text: "О чём мне нравится с тобой говорить? 🥰",
+        answers: [
+          { text: "О пошлом", correct: false },
+          { text: "О том, как мы любим друг друга и мило общаемся", correct: true }
+        ]
+      },
+      {
+        text: "За что я люблю тебя? 💗",
+        answers: [
+          { text: "За твою милую улыбку", correct: false },
+          { text: "За твоё прекрасное и милое личико", correct: false },
+          { text: "За то, что ты выбрала меня", correct: false },
+          { text: "За очень милый и красивый голос", correct: false },
+          { text: "За всё вышеперечисленное и не только))", correct: true }
+        ]
+      }
+    ];
+
+    let currentQuestion = 0;
+
+    function startQuiz() {
+      document.getElementById("welcome").classList.add("hidden");
+      document.getElementById("quiz").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const question = questions[currentQuestion];
+
+      document.getElementById("question-title").textContent =
+        `Вопросик ${currentQuestion + 1} из ${questions.length} 💌`;
+      document.getElementById("question-text").textContent = question.text;
+      document.getElementById("progress").textContent =
+        `Ты уже так близко к финальному сюрпризу 🌸`;
+
+      const answersElement = document.getElementById("answers");
+      answersElement.innerHTML = "";
+
+      question.answers.forEach((answer) => {
+        const button = document.createElement("button");
+        button.className = "answer-button";
+        button.type = "button";
+        button.textContent = answer.text;
+        button.addEventListener("click", () => chooseAnswer(answer.correct));
+        answersElement.appendChild(button);
+      });
+    }
+
+    function chooseAnswer(isCorrect) {
+      if (!isCorrect) {
+        const wrongMessages = [
+          {
+            emoji: "🥺",
+            text: "Ой, ответ неправильный, любимая… Ты чего, как ты могла забыть? 😓"
+          },
+          {
+            emoji: "🙈",
+            text: "Не совсем, золотце! Подумай ещё немножечко 💕"
+          },
+          {
+            emoji: "🌸",
+            text: "Почти-почти, моя хорошая! Но правильный ответ другой 😊"
+          }
+        ];
+
+        const message = wrongMessages[currentQuestion];
+
+        showModal(
+          message.emoji,
+          message.text,
+          "Попробовать ещё раз 💖",
+          () => {
+            closeModal();
+            showQuestion();
+          }
+        );
+        return;
+      }
+
+      if (currentQuestion === 0) {
+        showModal(
+          "😘",
+          "Умничка моя, я в тебе не сомневался) 😘💕",
+          "Дальше 💌",
+          nextQuestion
+        );
+        return;
+      }
+
+      if (currentQuestion === 1) {
+        showModal(
+          "🙈",
+          "Хм… ответь ещё разок, ладно? 💗",
+          "Ответить заново",
+          () => {
+            showModal(
+              "🥰",
+              "Ты засомневалась во мне? А вот это правильный ответик^^ Мне очень нравится с тобой разговаривать обо всём милом))) Люблю тебя, золотце^^ <3",
+              "Дальше 💖",
+              nextQuestion
+            );
+          }
+        );
+        return;
+      }
+
+      showFinalMessage();
+    }
+
+    function nextQuestion() {
+      closeModal();
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showFinalMessage();
+      }
+    }
+
+    function showFinalMessage() {
+      closeModal();
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("ending").classList.remove("hidden");
+    }
+
+    function showModal(emoji, text, buttonText, onClick) {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = "";
+
+      const backdrop = document.createElement("div");
+      backdrop.className = "modal-backdrop";
+
+      const modal = document.createElement("div");
+      modal.className = "modal";
+
+      const emojiElement = document.createElement("div");
+      emojiElement.className = "modal-emoji";
+      emojiElement.textContent = emoji;
+
+      const textElement = document.createElement("p");
+      textElement.className = "modal-text";
+      textElement.textContent = text;
+
+      const button = document.createElement("button");
+      button.className = "action-button";
+      button.type = "button";
+      button.textContent = buttonText;
+      button.addEventListener("click", onClick);
+
+      modal.append(emojiElement, textElement, button);
+      backdrop.appendChild(modal);
+      root.appendChild(backdrop);
+    }
+
+    function closeModal() {
+      document.getElementById("modal-root").innerHTML = "";
+    }
+
+    function createFloatingHeart() {
+      const heart = document.createElement("div");
+      heart.className = "floating-heart";
+      heart.textContent = ["♡", "♥", "💕", "💗", "💖"][
+        Math.floor(Math.random() * 5)
+      ];
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (18 + Math.random() * 22) + "px";
+      heart.style.animationDuration = (7 + Math.random() * 6) + "s";
+
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 14000);
+    }
+
+    setInterval(createFloatingHeart, 550);
+  </script>
+</body>
+</html>
